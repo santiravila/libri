@@ -3,6 +3,7 @@ from logging.config import fileConfig
 from app.infra.database import engine
 from app.usuarios import models as _usuarios_models
 from app.sesiones import models as _sesiones_models
+from app.libros import models as _libros_models
 from app.infra.database import Base
 
 from alembic import context

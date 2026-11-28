@@ -21,13 +21,6 @@ class UsuarioRepositorio:
 
         return usuario
 
-    def cargar_usuario(self, user_id: int) -> Usuario:
+    def cargar_usuario(self, user_id: int) -> Usuario | None:
         usuario = self.session.get(Usuario, user_id)
-        if usuario is None:
-            raise ValueError(f"No existe usuario con id {user_id}")
-
-        return usuario
-
-    def borrar_usuario(self, usuario: Usuario) -> Usuario:
-        self.session.delete(usuario)
         return usuario

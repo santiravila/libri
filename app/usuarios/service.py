@@ -25,25 +25,27 @@ class UsuarioServicio:
         self.session.commit()
         return usuario_db
 
-    def autenticar(self, payload: UsuarioLogin) -> Usuario | None:
+    def autenticar(self, payload: UsuarioLogin) -> Usuario:
         usuario = self.repo.cargar_por_email(payload.email)
         if usuario is None or not usuario.activo:
-            return None
+            raise ValueError(f"No existe usuario")
         if not verify_password(usuario.password_hash, payload.password):
-            return None
+            raise ValueError(f"Passwords no coinciden")
         return usuario
 
 
     def leer_usuario(self, user_id: int):
         usuario_db = self.repo.cargar_usuario(user_id=user_id)
+        if usuario_db is None:
+            raise ValueError(f"No existe usuario con id {user_id}")
         return usuario_db
 
 
     def eliminar_usuario(self, user_id: int):
         usuario = self.leer_usuario(user_id=user_id)
-        usuario_db = self.repo.borrar_usuario(usuario)
+        usuario.activo = False
         self.session.commit()
-        return usuario_db
+        return usuario
 
 
     def actualizar_usuario(self, user_id: int, payload: UsuarioActualizar):
