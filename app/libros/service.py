@@ -1,4 +1,5 @@
 from ..infra.database import DBSession
+from ..core.exceptions import BookNotFound
 from .repository import LibroRepositorio
 from .schema import LibroCrear, LibroActualizar
 from .models import Libro
@@ -35,11 +36,11 @@ class LibroServicio:
     def obtener_libro(self, id_libro: int) -> Libro:
         libro = self.repo.leer_por_id(id_libro)
         if libro is None:
-            raise ValueError(f"No existe libro con id {id_libro}")
+            raise BookNotFound(id_libro=id_libro)
         return libro
 
-    def actualizar_libro(self, id_libro: int, payload: LibroActualizar) -> Libro:
-        libro = self.obtener_libro(id_libro)
+    def actualizar_libro(self, id_libro: int, payload: LibroActualizar, id_actual: int) -> Libro:
+        libro = self._obtener_propio(id_libro, id_actual)
         campos_update = payload.model_dump(exclude_unset=True)
 
         for k, v in campos_update.items():
@@ -48,8 +49,16 @@ class LibroServicio:
         self.session.commit()
         return libro
 
-    def eliminar_libro(self, id_libro: int) -> Libro:
-        libro = self.obtener_libro(id_libro)
+    def eliminar_libro(self, id_libro: int, id_actual: int) -> Libro:
+        libro = self._obtener_propio(id_libro, id_actual)
         libro.activo = False
         self.session.commit()
+        return libro
+
+    def _obtener_propio(self, id_libro: int, id_actual: int) -> Libro:
+        # Si el libro no es del usuario actual, respondemos como si NO existiera
+        # (404, no 403): no revelamos que un libro ajeno existe.
+        libro = self.obtener_libro(id_libro)
+        if libro.id_creador != id_actual:
+            raise BookNotFound(id_libro=id_libro)
         return libro

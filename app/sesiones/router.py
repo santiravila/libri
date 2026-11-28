@@ -20,10 +20,7 @@ def login(
     servicio_sesion: SesionServiceDep
 ) -> LoginRespuesta:
     usuario = servicio_usuario.autenticar(payload)
-    if usuario is None:
-        return LoginRespuesta(ok=False)
     token = servicio_sesion.crear_sesion(usuario)
-
     return LoginRespuesta(ok=True, usuario_id=usuario.id, token=token)
 
 

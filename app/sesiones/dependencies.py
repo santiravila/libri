@@ -1,6 +1,7 @@
 from ..infra.database import DBSession
 from ..usuarios.models import Usuario
 from ..usuarios.dependencies import ServiceDep as ServicioUsuarioDep 
+from ..core.exceptions import SesionNotFound
 from .repository import SesionRepositorio
 from .service import SesionServicio
 from fastapi import Depends, Header, HTTPException, status
@@ -26,14 +27,15 @@ def usuario_actual(
     """
     if authorization is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+    
     scheme, _, token = authorization.partition(" ")
-
     if scheme != "Bearer":
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+    
     try:
         usuario_id = servicio_sesion.validar_token(token)
         usuario = servicio_usuario.leer_usuario(usuario_id)
-    except ValueError:
+    except SesionNotFound:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
     
     return usuario

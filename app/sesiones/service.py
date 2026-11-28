@@ -1,6 +1,7 @@
 from .repository import SesionRepositorio
 from .models import SesionUsuario
 from ..usuarios.models import Usuario
+from ..core.exceptions import SesionNotFound
 
 from sqlalchemy.orm import Session
 from secrets import token_hex
@@ -38,7 +39,7 @@ class SesionServicio:
         token_hash = hashlib.sha256(token_crudo.encode(encoding="utf-8")).hexdigest()
         sesion = self.repo.leer_sesion(token_hash=token_hash)
         if sesion is None or sesion.revocada_en is not None:
-            raise ValueError
+            raise SesionNotFound()
 
         return sesion.id_usuario
 
@@ -46,7 +47,7 @@ class SesionServicio:
         token_hash = hashlib.sha256(token_crudo.encode(encoding="utf-8")).hexdigest()
         sesion = self.repo.leer_sesion(token_hash=token_hash)
         if sesion is None:
-            raise ValueError
+            raise SesionNotFound()
 
         sesion.revocada_en = datetime.now()
         

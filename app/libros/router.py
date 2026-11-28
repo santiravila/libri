@@ -45,7 +45,7 @@ def actualizar_libro(
     service: ServiceDep,
     actual: UsuarioActual
 ) -> LibroRespuesta:
-    libro = service.actualizar_libro(id_libro, payload)
+    libro = service.actualizar_libro(id_libro, payload, actual.id)
     return LibroRespuesta.model_validate(libro)
 
 
@@ -55,5 +55,5 @@ def eliminar_libro(
     service: ServiceDep,
     actual: UsuarioActual
 ) -> LibroRespuesta:
-    libro = service.eliminar_libro(id_libro)
+    libro = service.eliminar_libro(id_libro, actual.id)
     return LibroRespuesta.model_validate(libro)

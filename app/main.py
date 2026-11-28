@@ -1,10 +1,26 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, status
 from .usuarios.router import router as router_usuarios
 from .sesiones.router import router as router_sesiones
 from .libros.router import router as router_libros
+from .core.exceptions import AppError
+from fastapi.responses import JSONResponse
 
 
 app = FastAPI()
 app.include_router(router_usuarios)
 app.include_router(router_sesiones)
 app.include_router(router_libros)
+
+
+# Un solo handler para toda la jerarquía: cada excepción trae su propio status_code.
+@app.exception_handler(AppError)
+def handle_app_error(request, exc: AppError):
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.mensaje})
+
+# Fuse: cualquier error NO previsto -> 500 genérico, sin filtrar internos al cliente.
+@app.exception_handler(Exception)
+def global_handler(request, exc: Exception):
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={"detail": "Algo muy malo ocurrio de la parte del servidor"},
+    )

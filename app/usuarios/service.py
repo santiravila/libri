@@ -2,6 +2,7 @@ from .schema import UsuarioCrear, UsuarioActualizar, UsuarioLogin
 from .models import Usuario
 from .repository import UsuarioRepositorio
 from ..core.security import hash_password, verify_password
+from ..core.exceptions import UserNotFoundError, InvalidCredentialsError
 from sqlalchemy.orm import Session
 
 
@@ -27,17 +28,17 @@ class UsuarioServicio:
 
     def autenticar(self, payload: UsuarioLogin) -> Usuario:
         usuario = self.repo.cargar_por_email(payload.email)
-        if usuario is None or not usuario.activo:
-            raise ValueError(f"No existe usuario")
-        if not verify_password(usuario.password_hash, payload.password):
-            raise ValueError(f"Passwords no coinciden")
+        if usuario is None:
+            raise InvalidCredentialsError("Email o contrasena incorrecta")
+        if not usuario.activo or not verify_password(usuario.password_hash, payload.password):
+            raise InvalidCredentialsError("Email o contrasena incorrecta")
         return usuario
 
 
     def leer_usuario(self, user_id: int):
         usuario_db = self.repo.cargar_usuario(user_id=user_id)
         if usuario_db is None:
-            raise ValueError(f"No existe usuario con id {user_id}")
+            raise UserNotFoundError(id_usuario=user_id)
         return usuario_db
 
 
