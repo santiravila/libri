@@ -1,11 +1,11 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from .models import Estado
 
 
 class BitacoraCrear(BaseModel):
     id_libro: int
     estado: Estado | None = None
-    calificacion: int | None = None
+    calificacion: int | None = Field(default=None, ge=1, le=5)
 
 
 class BitacoraRespuesta(BaseModel):
@@ -19,5 +19,5 @@ class BitacoraRespuesta(BaseModel):
 
 class BitacoraActualizar(BaseModel):
     calificacion: int | None = None
-    estado: str | None = None
+    estado: Estado | None = None
 

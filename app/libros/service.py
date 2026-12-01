@@ -58,7 +58,7 @@ class LibroServicio:
     def _obtener_propio(self, id_libro: int, id_actual: int) -> Libro:
         # Si el libro no es del usuario actual, respondemos como si NO existiera
         # (404, no 403): no revelamos que un libro ajeno existe.
-        libro = self.obtener_libro(id_libro)
+        libro = self.obtener_libro(id_libro, id_usuario=id_actual)
         if libro.id_creador != id_actual:
             raise BookNotFound(id_libro=id_libro)
         return libro

@@ -40,18 +40,16 @@ class BitacoraServicio:
 
     def listar(self, id_usuario) -> list[Bitacora]:
         entradas_usuario = self.repo.listar_por_usuario(id_usuario)
-        if entradas_usuario is None:
-            raise BitacoraNotFound(id_usuario=id_usuario)
         return entradas_usuario
 
-    def _obtener_propia(self, id_bitacora, id_usuario) -> Bitacora:
-        bitacora = self.repo.leer_por_id(id_bitacora)
-        if bitacora is None or bitacora.id_usuario != id_usuario:
+    def obtener_propia(self, id_bitacora, id_usuario) -> Bitacora:
+        entrada = self.repo.leer_por_id(id_bitacora)
+        if entrada is None or entrada.id_usuario != id_usuario:
             raise BitacoraNotFound(id_usuario=id_usuario)
-        return bitacora
+        return entrada
 
     def actualizar(self, id_bitacora, id_usuario, payload: BitacoraActualizar) -> Bitacora:
-        bitacora = self._obtener_propia(id_bitacora=id_bitacora, id_usuario=id_usuario)
+        bitacora = self.obtener_propia(id_bitacora=id_bitacora, id_usuario=id_usuario)
         update_fields = payload.model_dump(exclude_unset=True)
 
         for k, v in update_fields.items():
@@ -61,6 +59,7 @@ class BitacoraServicio:
         return bitacora
 
     def eliminar(self, id_bitacora, id_usuario) -> Bitacora:
-        bitacora = self._obtener_propia(id_bitacora, id_usuario)
+        bitacora = self.obtener_propia(id_bitacora, id_usuario)
         bitacora.eliminado_en = datetime.now()
+        self.session.commit()
         return bitacora

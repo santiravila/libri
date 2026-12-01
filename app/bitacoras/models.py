@@ -24,9 +24,7 @@ class Bitacora(TimestampMixin, Base):
         )
     )
     eliminado_en: Mapped[datetime | None] = mapped_column(default=None)
-    calificacion: Mapped[int | None] = mapped_column(SMALLINT,
-        CheckConstraint("calificacion BETWEEN 1 AND 5")
-    )
+    calificacion: Mapped[int | None] = mapped_column(SMALLINT)
     version_fila: Mapped[int] = mapped_column(default=1, server_default="1")
 
     __mapper_args__ = {"version_id_col": version_fila} # terimnar de entender syntax
@@ -42,4 +40,5 @@ class Bitacora(TimestampMixin, Base):
             unique=True,
             postgresql_where=text("eliminado_en IS NULL")
         ),
+        CheckConstraint("calificacion BETWEEN 1 AND 5", name="ck_calification_range")
     )

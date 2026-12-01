@@ -29,6 +29,16 @@ def listar_por_usuario(
     return [BitacoraRespuesta.model_validate(entrada) for entrada in entradas_usuario]
 
 
+@router.get("/{id_entrada}", response_model=BitacoraRespuesta)
+def leer_entrada(
+    id_entrada: int,
+    service: ServicioBitacoraDep,
+    actual: UsuarioActual
+):
+    entrada = service.obtener_propia(id_bitacora=id_entrada, id_usuario=actual.id)
+    return entrada
+
+
 @router.patch("/{id_bitacora}")
 def actualizar_entrada(
     payload: BitacoraActualizar,
