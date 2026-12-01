@@ -25,7 +25,7 @@ def leer_libro(
     service: ServiceDep,
     actual: UsuarioActual
 ) -> LibroRespuesta:
-    libro = service.obtener_libro(id_libro)
+    libro = service.obtener_libro(id_libro, actual.id)
     return LibroRespuesta.model_validate(libro)
 
 

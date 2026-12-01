@@ -2,7 +2,7 @@ from ..infra.database import DBSession
 from ..core.exceptions import BookNotFound
 from .repository import LibroRepositorio
 from .schema import LibroCrear, LibroActualizar
-from .models import Libro
+from .models import Libro, Tipo
 
 
 class LibroServicio:
@@ -33,9 +33,9 @@ class LibroServicio:
             return []
         return libros
 
-    def obtener_libro(self, id_libro: int) -> Libro:
+    def obtener_libro(self, id_libro: int, id_usuario: int) -> Libro:
         libro = self.repo.leer_por_id(id_libro)
-        if libro is None:
+        if libro is None or (libro.id_creador != id_usuario and libro.tipo == Tipo.PRIVADO):
             raise BookNotFound(id_libro=id_libro)
         return libro
 
