@@ -18,6 +18,7 @@ class LibroActualizar(BaseModel):
 
 class LibroRespuesta(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+    id: int
     titulo: str
     genero: Genero
     isbn: str | None = None

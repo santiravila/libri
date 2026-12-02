@@ -3,6 +3,7 @@ from .usuarios.router import router as router_usuarios
 from .sesiones.router import router as router_sesiones
 from .libros.router import router as router_libros
 from .bitacoras.router import router as router_bitacoras
+from .apuntes.router import router as router_apuntes
 from .core.exceptions import AppError
 from fastapi.responses import JSONResponse
 
@@ -12,6 +13,7 @@ app.include_router(router_usuarios)
 app.include_router(router_sesiones)
 app.include_router(router_libros)
 app.include_router(router_bitacoras)
+app.include_router(router_apuntes)
 
 
 # Un solo handler para toda la jerarquía: cada excepción trae su propio status_code.

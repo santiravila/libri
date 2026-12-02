@@ -27,7 +27,7 @@ class Bitacora(TimestampMixin, Base):
     calificacion: Mapped[int | None] = mapped_column(SMALLINT)
     version_fila: Mapped[int] = mapped_column(default=1, server_default="1")
 
-    __mapper_args__ = {"version_id_col": version_fila} # terimnar de entender syntax
+    __mapper_args__ = {"version_id_col": version_fila} # terminar de entender syntax
 
     id_usuario: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
     id_libro: Mapped[int] = mapped_column(ForeignKey("libros.id"))

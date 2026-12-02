@@ -27,6 +27,11 @@ class BitacoraNotFound(NotFoundError):
         self.id_usuario = id_usuario
         super().__init__(f"No se encontro una bitacora para usuario con id {id_usuario}")
 
+class ApunteNotFound(NotFoundError):
+    def __init__(self, id_apunte: int | None = None) -> None:
+        self.id_apunte = id_apunte
+        super().__init__(f"Apunte no encontrado con id {id_apunte}")
+
 
 #--- AUTENTICACION
 class AuthError(AppError):
