@@ -14,6 +14,7 @@ services:
         condition: service_healthy
     volumes:
       - ./app:/code/app
+      - ./frontend:/code/frontend
 
   db:
     image: postgres:16
