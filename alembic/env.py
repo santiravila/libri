@@ -1,6 +1,8 @@
 from logging.config import fileConfig
 
-from app.infra.database import engine
+from sqlalchemy import create_engine
+
+from app.core.config import settings
 from app.usuarios import models as _usuarios_models
 from app.sesiones import models as _sesiones_models
 from app.libros import models as _libros_models
@@ -9,6 +11,8 @@ from app.apuntes import models as _apuntes_models
 from app.infra.database import Base
 
 from alembic import context
+
+engine = create_engine(settings.MIGRATION_DATABASE_URL or settings.DATABASE_URL)
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

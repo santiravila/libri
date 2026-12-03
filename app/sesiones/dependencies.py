@@ -1,7 +1,7 @@
 from ..infra.database import DBSession
-from ..usuarios.models import Usuario
+from ..usuarios.models import Usuario, Rol
 from ..usuarios.dependencies import ServiceDep as ServicioUsuarioDep 
-from ..core.exceptions import SesionNotFound
+from ..core.exceptions import SesionNotFound, AuthZError
 from .repository import SesionRepositorio
 from .service import SesionServicio
 from fastapi import Depends, Header, HTTPException, status
@@ -43,4 +43,11 @@ def usuario_actual(
 UsuarioActual = Annotated[Usuario, Depends(usuario_actual)]
 
 
+def usuario_admin(
+    actual: UsuarioActual
+) -> Usuario:
+    if actual.rol != Rol.ADMIN:
+        raise AuthZError("No tiene permisos para realizar la operacion")
+    return actual
 
+UsuarioAdmin = Annotated[Usuario, Depends(usuario_admin)]

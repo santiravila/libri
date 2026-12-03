@@ -16,8 +16,6 @@ class Base(DeclarativeBase):
 
 
 class TimestampMixin:
-    """Columnas de auditoría. La base de datos genera los valores (UTC, con zona horaria)."""
-
     creado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

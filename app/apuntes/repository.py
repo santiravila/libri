@@ -25,7 +25,7 @@ class ApunteRepositorio:
     def listar_por_bitacora(self, id_bitacora: int) -> list[Apunte]:
         stmt = select(Apunte).where(
             Apunte.id_bitacora == id_bitacora,
-            Apunte.eliminado_en != None
+            Apunte.eliminado_en == None
         )
         return list(self.session.scalars(stmt))
 

@@ -7,8 +7,6 @@ from fastapi import Depends
 
 
 def get_service_dep(session: DBSession, servicio_bitacora: ServicioBitacoraDep):
-    # reutilizamos el ServiceDep de bitácoras (misma sesión de la request):
-    # así no reconstruimos a mano toda la cadena libros/bitácora.
     repo = ApunteRepositorio(session=session)
     return ApunteServicio(session=session, repo=repo, servicio_bitacora=servicio_bitacora)
 

@@ -37,7 +37,6 @@ class ApunteServicio:
         apunte = self.repo.leer_por_id(id_apunte)
         if apunte is None:
             raise ApunteNotFound(id_apunte=id_apunte)
-        # propiedad vía la bitácora padre; si no es suya, enmascara como 404
         self.servicio_bitacora.obtener_propia(id_bitacora=apunte.id_bitacora, id_usuario=id_usuario)
         return apunte
 

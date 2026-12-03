@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>legre · Tu biblioteca digital</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <main id="view-auth" class="auth-screen">
+    <div class="auth-card">
+      <h1 class="brand">legre</h1>
+      <p class="brand-sub">Tu biblioteca digital</p>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="login">Iniciar sesion</button>
+        <button class="tab" data-tab="signup">Crear cuenta</button>
+      </div>
+
+      <form id="form-login" class="auth-form">
+        <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+        <label>Contrasena<input type="password" name="password" required autocomplete="current-password" /></label>
+        <button type="submit" class="btn btn-primary">Entrar</button>
+      </form>
+
+      <form id="form-signup" class="auth-form hidden">
+        <label>Nombre<input type="text" name="nombre" required /></label>
+        <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+        <label>Contrasena<input type="password" name="password" required minlength="1" autocomplete="new-password" /></label>
+        <button type="submit" class="btn btn-primary">Registrarme</button>
+      </form>
+    </div>
+  </main>
+
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <span class="brand-small">legre</span>
+      <nav class="nav">
+        <button class="nav-link active" data-view="bitacora">Mi bitacora</button>
+        <button class="nav-link" data-view="libros">Mis libros</button>
+        <button class="nav-link" data-view="perfil">Perfil</button>
+        <button class="nav-link hidden" data-view="admin" id="nav-admin">Admin</button>
+      </nav>
+      <div class="topbar-right">
+        <span id="whoami" class="whoami"></span>
+        <button id="btn-logout" class="btn btn-ghost">Salir</button>
+      </div>
+    </header>
+
+    <section id="view-bitacora" class="view">
+      <h2>Mi bitacora</h2>
+      <p class="hint">Haz clic en un libro para ver y editar sus apuntes.
+        Para agregar libros, ve a <strong>Mis libros</strong>.</p>
+      <ul id="lista-bitacora" class="card-list"></ul>
+    </section>
+
+    <section id="view-detalle" class="view hidden">
+      <button id="btn-volver" class="btn btn-ghost btn-small">← Mi bitacora</button>
+      <div class="panel detalle-cabecera">
+        <h2 id="detalle-titulo">—</h2>
+        <div id="detalle-meta" class="card-meta"></div>
+        <div class="inline-controls">
+          <label class="mini-label">Estado
+            <select id="detalle-estado"></select>
+          </label>
+          <label class="mini-label">Calificacion
+            <select id="detalle-calif"></select>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Apuntes</h3>
+        <form id="form-apunte" class="apunte-form">
+          <input type="text" name="contenido" placeholder="Escribe un apunte…" required />
+          <button type="submit" class="btn btn-small btn-primary">Anadir</button>
+        </form>
+        <div id="detalle-apuntes" class="apuntes-lista"></div>
+      </div>
+    </section>
+
+    <section id="view-libros" class="view hidden">
+      <div class="columns">
+        <div class="panel">
+          <h2>Crear libro privado</h2>
+          <form id="form-libro" class="stacked-form">
+            <input type="text" name="titulo" placeholder="Titulo" required />
+            <select name="genero"><option value="">Genero (opcional)</option></select>
+            <input type="text" name="isbn" placeholder="ISBN (opcional)" />
+            <input type="number" name="num_paginas" placeholder="N.º de paginas" min="1" />
+            <button type="submit" class="btn btn-primary">Crear libro</button>
+          </form>
+
+          <h3>Mis libros creados</h3>
+          <ul id="lista-libros" class="card-list"></ul>
+        </div>
+
+        <div class="panel">
+          <h2>Buscar libros para agregar</h2>
+          <p class="hint">Busca por titulo o ISBN entre tus libros privados y los libros publicos.</p>
+          <input type="search" id="buscar-input" placeholder="Escribe un titulo o ISBN…" autocomplete="off" />
+          <ul id="resultados-busqueda" class="card-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-admin" class="view hidden">
+      <div class="columns">
+        <div class="panel">
+          <h2>Crear libro publico</h2>
+          <p class="hint">Un libro publico es visible para todos y requiere ISBN.</p>
+          <form id="form-libro-publico" class="stacked-form">
+            <input type="text" name="titulo" placeholder="Titulo" required />
+            <select name="genero"><option value="">Genero (opcional)</option></select>
+            <input type="text" name="isbn" placeholder="ISBN (requerido)" required />
+            <input type="number" name="num_paginas" placeholder="N.º de paginas" min="1" />
+            <button type="submit" class="btn btn-primary">Publicar libro</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Promover usuario a admin</h2>
+          <p class="hint">Escribe el ID del usuario que quieres convertir en administrador.</p>
+          <form id="form-promover" class="stacked-form">
+            <input type="number" name="id_usuario" placeholder="ID del usuario" min="1" required />
+            <button type="submit" class="btn btn-primary">Promover a admin</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-perfil" class="view hidden">
+      <div class="panel panel-narrow">
+        <h2>Mi perfil</h2>
+        <dl id="perfil-datos" class="data-list"></dl>
+        <h3>Cambiar datos</h3>
+        <p class="hint">La API nunca devuelve tu contrasena (solo guarda un hash),
+          por eso no se puede mostrar. Aqui puedes cambiarla.</p>
+        <form id="form-perfil" class="stacked-form">
+          <input type="text" name="nombre" placeholder="Nuevo nombre" />
+          <input type="email" name="email" placeholder="Nuevo email" />
+          <input type="password" name="password" placeholder="Nueva contrasena" autocomplete="new-password" />
+          <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        </form>
+
+        <h3>Dar de baja mi cuenta</h3>
+        <p class="hint">Tu cuenta se desactivara (baja logica): no se borra, pero no podras iniciar sesion.
+          Cerraras sesion de inmediato.</p>
+        <button id="btn-baja" class="btn btn-danger">Dar de baja mi cuenta</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <p id="modal-mensaje" class="modal-mensaje"></p>
+      <input type="text" id="modal-input" class="modal-input hidden" />
+      <div class="modal-actions">
+        <button id="modal-cancelar" class="btn btn-ghost">Cancelar</button>
+        <button id="modal-aceptar" class="btn btn-primary">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

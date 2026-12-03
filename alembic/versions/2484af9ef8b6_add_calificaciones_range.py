@@ -20,7 +20,6 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     """Upgrade schema."""
-    # Alembic no autogenera CHECK constraints: se escribe a mano.
     op.create_check_constraint(
         "ck_calification_range",
         "bitacoras",

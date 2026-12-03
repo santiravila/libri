@@ -26,13 +26,13 @@ class Libro(TimestampMixin, Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     isbn: Mapped[str | None] = mapped_column()
     titulo: Mapped[str] = mapped_column(VARCHAR(300))
-    genero: Mapped[Genero] = mapped_column(
+    genero: Mapped[Genero | None] = mapped_column(
         Enum(
             Genero,
             name="genero_libro",
-            native_enum=False, #dont understand
-            create_constraint=True, #dont understand
-            values_callable=lambda e: [m.value for m in e], #dont understand
+            native_enum=False,
+            create_constraint=True, 
+            values_callable=lambda e: [m.value for m in e], 
         )
     )
     tipo: Mapped[Tipo | None] = mapped_column(

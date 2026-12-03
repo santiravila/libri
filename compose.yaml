@@ -4,9 +4,13 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB} # create POSTGRES_HOST for avoiding exposing db to LAN after tinkering
+      # La API corre con el ROL DE APLICACIÓN (mínimos privilegios, solo DML).
+      DATABASE_URL: postgresql+psycopg://${APP_DB_USER}:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB}
+      # Las migraciones usan el ROL DUEÑO (con DDL). Se ejecutan a mano:
+      #   docker compose run --rm api alembic upgrade head
+      MIGRATION_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     depends_on:
-      db: 
+      db:
         condition: service_healthy
     volumes:
       - ./app:/code/app
@@ -17,15 +21,20 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+      # El script de init (01-app-role.sh) lee estas variables para crear el rol de app.
+      APP_DB_USER: ${APP_DB_USER}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
     ports:
       - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Scripts de inicialización (solo se ejecutan con el volumen pgdata vacío).
+      - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
-    
+
 volumes:
   pgdata:

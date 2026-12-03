@@ -1,9 +1,10 @@
 from .schema import UsuarioCrear, UsuarioActualizar, UsuarioLogin
-from .models import Usuario
+from .models import Usuario, Rol
 from .repository import UsuarioRepositorio
 from ..core.security import hash_password, verify_password
-from ..core.exceptions import UserNotFoundError, InvalidCredentialsError
+from ..core.exceptions import UserNotFoundError, InvalidCredentialsError, EmailYaRegistrado
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 
 class UsuarioServicio:
@@ -22,8 +23,12 @@ class UsuarioServicio:
             password_hash = hash_password(payload.password),
         )
 
-        usuario_db = self.repo.guardar_usuario(nuevo_usuario)
-        self.session.commit()
+        try:
+            usuario_db = self.repo.guardar_usuario(nuevo_usuario)
+            self.session.commit()
+        except IntegrityError:
+            self.session.rollback()
+            raise EmailYaRegistrado()
         return usuario_db
 
     def autenticar(self, payload: UsuarioLogin) -> Usuario:
@@ -56,5 +61,11 @@ class UsuarioServicio:
         for key, value in update_fields.items():
             setattr(usuario, key, value)
 
+        self.session.commit()
+        return usuario
+
+    def promover_a_admin(self, user_id: int) -> Usuario:
+        usuario = self.leer_usuario(user_id=user_id)
+        usuario.rol = Rol.ADMIN
         self.session.commit()
         return usuario

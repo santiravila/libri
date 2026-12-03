@@ -1,6 +1,6 @@
 from ..infra.database import DBSession
-from .models import Libro
-from sqlalchemy import select
+from .models import Libro, Tipo
+from sqlalchemy import select, or_
 
 
 class LibroRepositorio:
@@ -27,5 +27,18 @@ class LibroRepositorio:
             Libro.activo.is_(True), Libro.id_creador == id_creador
         )
 
+        return list(self.session.scalars(stmt))
+
+    def buscar_disponibles(self, id_usuario: int, q: str) -> list[Libro]:
+        patron = f"%{q}%"
+        stmt = (
+            select(Libro)
+            .where(
+                Libro.activo.is_(True),
+                or_(Libro.tipo == Tipo.PUBLICO, Libro.id_creador == id_usuario),
+                or_(Libro.titulo.ilike(patron), Libro.isbn.ilike(patron)),
+            )
+            .limit(50)
+        )
         return list(self.session.scalars(stmt))
         

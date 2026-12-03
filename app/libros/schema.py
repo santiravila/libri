@@ -5,7 +5,7 @@ from datetime import datetime
 
 class LibroCrear(BaseModel):
     titulo: str
-    genero: Genero
+    genero: Genero | None = None
     isbn: str | None = None 
     num_paginas: int | None = None
 
@@ -20,7 +20,7 @@ class LibroRespuesta(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     titulo: str
-    genero: Genero
+    genero: Genero | None = None
     isbn: str | None = None
     num_paginas: int | None = None
     activo: bool

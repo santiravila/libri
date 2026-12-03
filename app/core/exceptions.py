@@ -1,6 +1,6 @@
 class AppError(Exception):
     default_message = "Error de aplicacion"
-    status_code = 500  # cada familia lo sobreescribe; un handler único lo lee
+    status_code = 500
 
     def __init__(self, mensaje: str | None = None) -> None:
         self.mensaje = mensaje or self.default_message
@@ -45,6 +45,12 @@ class SesionNotFound(AuthError):
     default_message="Sesion no encontrada"
 
 
+#--- AUTORIZACION
+class AuthZError(AppError):
+    default_message="Error de autorizacion"
+    status_code = 403
+
+
 #--- DOMINIO
 class DomainError(AppError):
     default_message="Uso inadecuado"
@@ -54,3 +60,9 @@ class ConflictoLibro(DomainError):
     def __init__(self, id_libro: int | None = None) -> None:
         self.id_libro = id_libro
         super().__init__(f"Ya existe un libro con id {id_libro} guardado en la bitacora")
+
+class EmailYaRegistrado(DomainError):
+    default_message = "Ya existe una cuenta con ese email"
+
+class ISBNYaRegistrado(DomainError):
+    default_message = "Ya existe un libro publico con ese ISBN"

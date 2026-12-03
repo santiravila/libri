@@ -3,6 +3,8 @@ from .schema import LibroCrear, LibroRespuesta, LibroActualizar
 from .dependencies import ServiceDep
 from ..sesiones.dependencies import UsuarioActual, usuario_actual
 
+
+
 router = APIRouter(
     prefix="/libros",
     tags=["libros"],
@@ -17,6 +19,16 @@ def crear_libro(
 ) -> LibroRespuesta:
     libro = service.crear_libro(payload, actual.id)
     return LibroRespuesta.model_validate(libro)
+
+
+@router.get("/buscar", response_model=list[LibroRespuesta])
+def buscar_libros(
+    q: str,
+    service: ServiceDep,
+    actual: UsuarioActual
+) -> list[LibroRespuesta]:
+    libros = service.buscar_disponibles(actual.id, q)
+    return [LibroRespuesta.model_validate(libro) for libro in libros]
 
 
 @router.get("/{id_libro}", response_model=LibroRespuesta)

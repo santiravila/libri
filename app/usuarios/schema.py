@@ -9,7 +9,7 @@ class UsuarioBase(BaseModel):
 
 
 class UsuarioCrear(UsuarioBase):
-    password: str  # viaja en texto plano (lo protege HTTPS); se guarda hasheado con argon2
+    password: str
 
 
 class UsuarioRespuesta(UsuarioBase):
@@ -18,7 +18,6 @@ class UsuarioRespuesta(UsuarioBase):
     rol: Rol
     activo: bool
     creado_en: datetime
-    # NB: ni password ni password_hash se exponen nunca
 
 
 class UsuarioActualizar(BaseModel):

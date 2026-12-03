@@ -6,6 +6,7 @@ from .schema import (
 from fastapi import APIRouter
 from .dependencies import ServiceDep
 from ..sesiones.dependencies import UsuarioActual
+from ..core.exceptions import AuthZError
 
 
 router = APIRouter(
@@ -39,6 +40,8 @@ def eliminar_usuario(
     servicio: ServiceDep,
     actual: UsuarioActual
 ) -> UsuarioRespuesta:
+    if actual.id != user_id:
+        raise AuthZError("No puede eliminar otra cuenta")
     usuario_eliminado = servicio.eliminar_usuario(user_id)
     return UsuarioRespuesta.model_validate(usuario_eliminado)
 
@@ -47,7 +50,10 @@ def eliminar_usuario(
 def actualizar_usuario(
     user_id: int,
     payload: UsuarioActualizar,
-    servicio: ServiceDep
+    servicio: ServiceDep,
+    actual: UsuarioActual
 ) -> UsuarioRespuesta:
+    if actual.id != user_id:
+        raise AuthZError("No puede modificar otra cuenta")
     usuario_actualizado = servicio.actualizar_usuario(user_id, payload)
     return UsuarioRespuesta.model_validate(usuario_actualizado)
