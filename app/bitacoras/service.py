@@ -15,15 +15,15 @@ class BitacoraServicio:
         repo: BitacoraRepositorio,
         servicio_libros: LibroServicio
     ) -> None:
-        self.session = session
-        self.repo = repo
-        self.servicio_libros = servicio_libros
+        self._session = session
+        self._repo = repo
+        self._servicio_libros = servicio_libros
 
     def agregar_libro(self, id_usuario: int, payload: BitacoraCrear) -> Bitacora:
         #dudoso, pero la dependencia es Libros -> Bitacora al menos
         # raise BookNotFound por si solo, lo maneja el exception handler
-        self.servicio_libros.obtener_libro(id_libro=payload.id_libro, id_usuario=id_usuario) 
-        existente = self.repo.buscar_por_usuario_y_libro(id_usuario, payload.id_libro)
+        self._servicio_libros.obtener_libro(id_libro=payload.id_libro, id_usuario=id_usuario) 
+        existente = self._repo.buscar_por_usuario_y_libro(id_usuario, payload.id_libro)
         if existente:
             raise ConflictoLibro(id_libro=payload.id_libro)
 
@@ -34,16 +34,16 @@ class BitacoraServicio:
             calificacion=payload.calificacion
         )
 
-        entrada_db = self.repo.guardar(entrada_bitacora)
-        self.session.commit()
+        entrada_db = self._repo.guardar(entrada_bitacora)
+        self._session.commit()
         return entrada_db
 
     def listar(self, id_usuario) -> list[Bitacora]:
-        entradas_usuario = self.repo.listar_por_usuario(id_usuario)
+        entradas_usuario = self._repo.listar_por_usuario(id_usuario)
         return entradas_usuario
 
     def obtener_propia(self, id_bitacora, id_usuario) -> Bitacora:
-        entrada = self.repo.leer_por_id(id_bitacora)
+        entrada = self._repo.leer_por_id(id_bitacora)
         if entrada is None or entrada.id_usuario != id_usuario:
             raise BitacoraNotFound(id_usuario=id_usuario)
         return entrada
@@ -55,11 +55,11 @@ class BitacoraServicio:
         for k, v in update_fields.items():
             setattr(bitacora, k, v)
 
-        self.session.commit()
+        self._session.commit()
         return bitacora
 
     def eliminar(self, id_bitacora, id_usuario) -> Bitacora:
         bitacora = self.obtener_propia(id_bitacora, id_usuario)
         bitacora.eliminado_en = datetime.now()
-        self.session.commit()
+        self._session.commit()
         return bitacora

@@ -8,16 +8,16 @@ class BitacoraRepositorio:
         self,
         session: DBSession
     ) -> None:
-        self.session = session
+        self._session = session
 
     def guardar(self, bitacora: Bitacora) -> Bitacora:
-        self.session.add(bitacora)
-        self.session.flush()
-        self.session.refresh(bitacora)
+        self._session.add(bitacora)
+        self._session.flush()
+        self._session.refresh(bitacora)
         return bitacora
 
     def leer_por_id(self, id_bitacora: int) -> Bitacora | None:
-        bitacora = self.session.get(Bitacora, id_bitacora)
+        bitacora = self._session.get(Bitacora, id_bitacora)
         if bitacora is None or bitacora.eliminado_en is not None:
             return None
         return bitacora
@@ -27,7 +27,7 @@ class BitacoraRepositorio:
             Bitacora.id_usuario == id_usuario, 
             Bitacora.eliminado_en == None
         )
-        bitacoras_usuario = self.session.scalars(stmt)
+        bitacoras_usuario = self._session.scalars(stmt)
         if bitacoras_usuario is None:
             return []
         return list(bitacoras_usuario)
@@ -38,7 +38,7 @@ class BitacoraRepositorio:
             Bitacora.id_libro == id_libro, 
             Bitacora.eliminado_en == None
         )
-        bitacoras_usuario = self.session.scalars(stmt)
+        bitacoras_usuario = self._session.scalars(stmt)
         if bitacoras_usuario is None:
             return []
         return list(bitacoras_usuario)

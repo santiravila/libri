@@ -8,17 +8,17 @@ class LibroRepositorio:
         self,
         session: DBSession    
     ) -> None:
-        self.session = session
+        self._session = session
 
     def guardar(self, libro: Libro) -> Libro:
-        self.session.add(libro)
-        self.session.flush()
-        self.session.refresh(libro)
+        self._session.add(libro)
+        self._session.flush()
+        self._session.refresh(libro)
         
         return libro
 
     def leer_por_id(self, id_libro: int) -> Libro | None:
-        libro = self.session.get(Libro, id_libro)
+        libro = self._session.get(Libro, id_libro)
 
         return libro
 
@@ -27,7 +27,7 @@ class LibroRepositorio:
             Libro.activo.is_(True), Libro.id_creador == id_creador
         )
 
-        return list(self.session.scalars(stmt))
+        return list(self._session.scalars(stmt))
 
     def buscar_disponibles(self, id_usuario: int, q: str) -> list[Libro]:
         patron = f"%{q}%"
@@ -40,5 +40,5 @@ class LibroRepositorio:
             )
             .limit(50)
         )
-        return list(self.session.scalars(stmt))
+        return list(self._session.scalars(stmt))
         

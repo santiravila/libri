@@ -1,5 +1,6 @@
 from ..infra.database import TimestampMixin, Base
-from sqlalchemy.orm import Mapped, mapped_column
+from ..core.exceptions import DatoInvalido
+from sqlalchemy.orm import Mapped, mapped_column, validates
 from sqlalchemy import Enum, CheckConstraint, ForeignKey, SMALLINT, Index, text
 from enum import StrEnum
 from datetime import datetime
@@ -27,8 +28,8 @@ class Bitacora(TimestampMixin, Base):
     calificacion: Mapped[int | None] = mapped_column(SMALLINT)
     version_fila: Mapped[int] = mapped_column(default=1, server_default="1")
 
-    __mapper_args__ = {"version_id_col": version_fila} # terminar de entender syntax
-
+    __mapper_args__ = {"version_id_col": version_fila} 
+    
     id_usuario: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
     id_libro: Mapped[int] = mapped_column(ForeignKey("libros.id"))
 
@@ -42,3 +43,9 @@ class Bitacora(TimestampMixin, Base):
         ),
         CheckConstraint("calificacion BETWEEN 1 AND 5", name="ck_calification_range")
     )
+
+    @validates("calificacion")
+    def _validar_calificacion(self, key, valor):
+        if valor is not None and not (1 <= valor <= 5):
+            raise DatoInvalido("La calificacion debe estar entre 1 y 5")
+        return valor

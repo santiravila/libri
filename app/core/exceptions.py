@@ -66,3 +66,9 @@ class EmailYaRegistrado(DomainError):
 
 class ISBNYaRegistrado(DomainError):
     default_message = "Ya existe un libro publico con ese ISBN"
+
+
+#--- VALIDACION
+class DatoInvalido(AppError):
+    default_message = "Dato invalido"
+    status_code = 422

@@ -12,8 +12,8 @@ class LibroServicio:
     session: DBSession,
     repo: LibroRepositorio
     ) -> None:
-        self.session = session
-        self.repo = repo
+        self._session = session
+        self._repo = repo
     
     def crear_libro(self, payload: LibroCrear, id_creador: int, tipo: Tipo = Tipo.PRIVADO) -> Libro:
         libro = Libro(
@@ -26,15 +26,15 @@ class LibroServicio:
         )
 
         try:
-            libro_db = self.repo.guardar(libro)
-            self.session.commit()
+            libro_db = self._repo.guardar(libro)
+            self._session.commit()
         except IntegrityError:
-            self.session.rollback()
+            self._session.rollback()
             raise ISBNYaRegistrado()
         return libro_db
 
     def obtener_libros_usuario(self, id_creador: int) -> list[Libro]:
-        libros = self.repo.listar_por_creador(id_creador)
+        libros = self._repo.listar_por_creador(id_creador)
         if libros is None:
             return []
         return libros
@@ -43,10 +43,10 @@ class LibroServicio:
         q = (q or "").strip()
         if not q:
             return []
-        return self.repo.buscar_disponibles(id_usuario, q)
+        return self._repo.buscar_disponibles(id_usuario, q)
 
     def obtener_libro(self, id_libro: int, id_usuario: int) -> Libro:
-        libro = self.repo.leer_por_id(id_libro)
+        libro = self._repo.leer_por_id(id_libro)
         if libro is None or (libro.id_creador != id_usuario and libro.tipo == Tipo.PRIVADO):
             raise BookNotFound(id_libro=id_libro)
         return libro
@@ -58,13 +58,13 @@ class LibroServicio:
         for k, v in campos_update.items():
             setattr(libro, k, v)
 
-        self.session.commit()
+        self._session.commit()
         return libro
 
     def eliminar_libro(self, id_libro: int, id_actual: int) -> Libro:
         libro = self._obtener_propio(id_libro, id_actual)
         libro.activo = False
-        self.session.commit()
+        self._session.commit()
         return libro
 
     def _obtener_propio(self, id_libro: int, id_actual: int) -> Libro:

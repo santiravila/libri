@@ -13,31 +13,31 @@ class ApunteServicio:
         repo: ApunteRepositorio,
         servicio_bitacora: BitacoraServicio
     ) -> None:
-        self.session = session
-        self.repo = repo
-        self.servicio_bitacora = servicio_bitacora
+        self._session = session
+        self._repo = repo
+        self._servicio_bitacora = servicio_bitacora
 
     def crear(self, id_usuario: int, payload: ApunteCrear) -> Apunte:
-        self.servicio_bitacora.obtener_propia(id_bitacora=payload.id_bitacora, id_usuario=id_usuario)
+        self._servicio_bitacora.obtener_propia(id_bitacora=payload.id_bitacora, id_usuario=id_usuario)
 
         apunte = Apunte(
             id_bitacora=payload.id_bitacora,
             contenido=payload.contenido
         )
 
-        apunte_db = self.repo.guardar(apunte)
-        self.session.commit()
+        apunte_db = self._repo.guardar(apunte)
+        self._session.commit()
         return apunte_db
 
     def listar(self, id_usuario: int, id_bitacora: int) -> list[Apunte]:
-        self.servicio_bitacora.obtener_propia(id_bitacora=id_bitacora, id_usuario=id_usuario)
-        return self.repo.listar_por_bitacora(id_bitacora)
+        self._servicio_bitacora.obtener_propia(id_bitacora=id_bitacora, id_usuario=id_usuario)
+        return self._repo.listar_por_bitacora(id_bitacora)
 
     def obtener_propio(self, id_apunte: int, id_usuario: int) -> Apunte:
-        apunte = self.repo.leer_por_id(id_apunte)
+        apunte = self._repo.leer_por_id(id_apunte)
         if apunte is None:
             raise ApunteNotFound(id_apunte=id_apunte)
-        self.servicio_bitacora.obtener_propia(id_bitacora=apunte.id_bitacora, id_usuario=id_usuario)
+        self._servicio_bitacora.obtener_propia(id_bitacora=apunte.id_bitacora, id_usuario=id_usuario)
         return apunte
 
     def actualizar(self, id_apunte: int, id_usuario: int, payload: ApunteActualizar) -> Apunte:
@@ -47,11 +47,11 @@ class ApunteServicio:
         for k, v in update_fields.items():
             setattr(apunte, k, v)
 
-        self.session.commit()
+        self._session.commit()
         return apunte
 
     def eliminar(self, id_apunte: int, id_usuario: int) -> Apunte:
         apunte = self.obtener_propio(id_apunte=id_apunte, id_usuario=id_usuario)
-        self.repo.borrar(apunte)
-        self.session.commit()
+        self._repo.borrar(apunte)
+        self._session.commit()
         return apunte

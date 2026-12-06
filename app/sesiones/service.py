@@ -15,8 +15,8 @@ class SesionServicio:
     repo: SesionRepositorio,
     session: Session
     ) -> None:
-        self.repo = repo
-        self.session = session
+        self._repo = repo
+        self._session = session
 
     def crear_sesion(self, usuario: Usuario):
         """
@@ -31,13 +31,13 @@ class SesionServicio:
             token_hash=token_hash,
             id_usuario=usuario.id
         )
-        self.repo.guardar_sesion(sesion_usuario)
-        self.session.commit()
+        self._repo.guardar_sesion(sesion_usuario)
+        self._session.commit()
         return token_crudo
 
     def validar_token(self, token_crudo: str) -> int:
         token_hash = hashlib.sha256(token_crudo.encode(encoding="utf-8")).hexdigest()
-        sesion = self.repo.leer_sesion(token_hash=token_hash)
+        sesion = self._repo.leer_sesion(token_hash=token_hash)
         if sesion is None or sesion.revocada_en is not None:
             raise SesionNotFound()
 
@@ -45,11 +45,11 @@ class SesionServicio:
 
     def revocar(self, token_crudo: str) -> SesionUsuario:
         token_hash = hashlib.sha256(token_crudo.encode(encoding="utf-8")).hexdigest()
-        sesion = self.repo.leer_sesion(token_hash=token_hash)
+        sesion = self._repo.leer_sesion(token_hash=token_hash)
         if sesion is None:
             raise SesionNotFound()
 
         sesion.revocada_en = datetime.now()
         
-        self.session.commit()
+        self._session.commit()
         return sesion
