@@ -1,0 +1,11 @@
+[tool.pytest]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = [
+    "-ra",
+]
+markers = [
+    "unit",
+    "api: marks API/component tests",
+    "persistence: marks database integration tests",
+]

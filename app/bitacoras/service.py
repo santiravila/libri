@@ -1,17 +1,17 @@
-from ..infra.database import DBSession
 from ..libros.service import LibroServicio
 from ..core.exceptions import ConflictoLibro, BitacoraNotFound
 from .models import Bitacora
 from .repository import BitacoraRepositorio
 from .schema import BitacoraCrear, BitacoraActualizar
 from datetime import datetime
+from sqlalchemy.orm import Session
 
 
 
 class BitacoraServicio:
     def __init__(
         self,
-        session: DBSession,
+        session: Session,
         repo: BitacoraRepositorio,
         servicio_libros: LibroServicio
     ) -> None:

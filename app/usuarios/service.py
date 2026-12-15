@@ -1,5 +1,5 @@
-from .schema import UsuarioCrear, UsuarioActualizar, UsuarioLogin
 from .models import Usuario, Rol
+from .schema import UsuarioCrear, UsuarioActualizar, UsuarioLogin
 from .repository import UsuarioRepositorio
 from ..core.hashing import EstrategiaHash
 from ..core.exceptions import UserNotFoundError, InvalidCredentialsError, EmailYaRegistrado
@@ -50,7 +50,7 @@ class UsuarioServicio:
 
 
     def eliminar_usuario(self, user_id: int):
-        usuario = self.leer_usuario(user_id=user_id)
+        usuario = self.leer_usuario(user_id=user_id)    
         usuario.activo = False
         self._session.commit()
         return usuario
@@ -61,7 +61,10 @@ class UsuarioServicio:
         usuario = self.leer_usuario(user_id=user_id)
 
         for key, value in update_fields.items():
-            setattr(usuario, key, value)
+            if key == "password":
+                usuario.password_hash = self._hasher.hash(value)
+            else:
+                setattr(usuario, key, value)
 
         self._session.commit()
         return usuario

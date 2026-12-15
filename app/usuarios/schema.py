@@ -3,17 +3,16 @@ from pydantic import BaseModel, ConfigDict, EmailStr
 from .models import Rol
 
 
-class UsuarioBase(BaseModel):
+class UsuarioCrear(BaseModel):
     nombre: str
     email: EmailStr
-
-
-class UsuarioCrear(UsuarioBase):
     password: str
 
 
-class UsuarioRespuesta(UsuarioBase):
+class UsuarioRespuesta(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+    email: EmailStr
+    nombre: str
     id: int
     rol: Rol
     activo: bool

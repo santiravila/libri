@@ -6,7 +6,7 @@
 # cuando el volumen de datos (pgdata) está vacío. Para reaplicarlo hay que
 # recrear el volumen (ver Manual Técnico).
 #
-# Idea (regla de oro del docente): la API NO se conecta como superusuario.
+# Idea: la API NO se conecta como superusuario.
 #   - El rol dueño ($POSTGRES_USER) posee el esquema y corre las migraciones.
 #   - El rol de app ($APP_DB_USER) solo puede leer/escribir filas (DML),
 #     nunca alterar la estructura (DDL).
