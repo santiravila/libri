@@ -1,12 +1,12 @@
-from ..infra.database import DBSession
 from .models import Bitacora
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 
 class BitacoraRepositorio:
     def __init__(
         self,
-        session: DBSession
+        session: Session
     ) -> None:
         self._session = session
 

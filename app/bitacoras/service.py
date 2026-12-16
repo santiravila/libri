@@ -20,7 +20,6 @@ class BitacoraServicio:
         self._servicio_libros = servicio_libros
 
     def agregar_libro(self, id_usuario: int, payload: BitacoraCrear) -> Bitacora:
-        #dudoso, pero la dependencia es Libros -> Bitacora al menos
         # raise BookNotFound por si solo, lo maneja el exception handler
         self._servicio_libros.obtener_libro(id_libro=payload.id_libro, id_usuario=id_usuario) 
         existente = self._repo.buscar_por_usuario_y_libro(id_usuario, payload.id_libro)

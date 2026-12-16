@@ -1,5 +1,8 @@
 from app.core.hashing import EstrategiaHash
 from app.usuarios.models import Usuario, Rol
+from app.bitacoras.models import Bitacora
+from app.libros.models import Libro
+from app.core.exceptions import BookNotFound
 from sqlalchemy.exc import IntegrityError
 
 
@@ -60,6 +63,44 @@ class UsuarioFakeRepo:
                 return u
         return None
 
+
+class BitacoraFakeRepo:
+    def __init__(self) -> None:
+        self.bitacoras: list[Bitacora] = []
+
+    def guardar(self, bitacora: Bitacora) -> Bitacora:
+        if len(self.bitacoras) == 0:
+            bitacora.id = 1
+            self.bitacoras.append(bitacora)
+            return bitacora
+    
+        new_id = max([u.id for u in self.bitacoras]) + 1
+        bitacora.id = new_id
+        self.bitacoras.append(bitacora)
+        return bitacora
+
+    def buscar_por_usuario_y_libro(self, id_usuario: int, id_libro: int) -> list[Bitacora]:
+        matching_bitacoras = []
+        for bitacora in self.bitacoras:
+            if bitacora.id_usuario == id_usuario and bitacora.id_libro == id_libro and bitacora.eliminado_en is None:
+                matching_bitacoras.append(bitacora)
+        return matching_bitacoras
+
+    def leer_por_id(self, id_bitacora: int) -> Bitacora | None:
+        for bitacora in self.bitacoras:
+            if bitacora.id == id_bitacora and bitacora.eliminado_en is None:
+                return bitacora
+        return None
+
+class LibroFakeService:
+    def __init__(self, visibles: set[tuple[int, int]] | None = None) -> None:
+        self.visibles = visibles or set()
+
+    def obtener_libro(self, id_libro: int, id_usuario: int):
+        if (id_libro, id_usuario) not in self.visibles:
+            raise BookNotFound(id_libro=id_libro)
+        return Libro(id=id_libro)
+    
 
 class FakeSession:
     """
