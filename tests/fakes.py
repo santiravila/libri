@@ -2,8 +2,9 @@ from app.core.hashing import EstrategiaHash
 from app.usuarios.models import Usuario, Rol
 from app.bitacoras.models import Bitacora
 from app.libros.models import Libro
-from app.core.exceptions import BookNotFound
+from app.core.exceptions import BookNotFound, SesionNotFound
 from sqlalchemy.exc import IntegrityError
+from datetime import datetime
 
 
 class FakeHasher(EstrategiaHash):
@@ -30,6 +31,7 @@ class UsuarioFakeRepo:
 
     def guardar_usuario(self, usuario: Usuario) -> Usuario:
         if self.cargar_por_email(usuario.email) is not None:
+            # does this level of detail really belong to api or to persistance?
             raise IntegrityError(
                 statement="INSERT INTO usuarios (email) VALUES (:email)",
                 params={"email": usuario.email},
@@ -38,8 +40,12 @@ class UsuarioFakeRepo:
 
         if usuario.rol is None:
             usuario.rol = Rol.LECTOR
+
         if usuario.activo is None:
             usuario.activo = True
+        
+        if usuario.creado_en is None:
+            usuario.creado_en = datetime.now()
 
         if len(self.usuarios) == 0:
             usuario.id = 1
@@ -115,3 +121,13 @@ class FakeSession:
 
     def rollback(self):
         self.rollbacks += 1
+
+
+class SesionServicioFake:
+    def __init__(self) -> None:
+        self.tokens: dict[str, int] = {}
+        
+    def validar_token(self, token_crudo: str) -> int:
+        if token_crudo not in self.tokens:
+            raise SesionNotFound()
+        return self.tokens[token_crudo]

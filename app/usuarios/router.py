@@ -30,7 +30,18 @@ def leer_usuario(
     servicio: ServiceDep,
     actual: UsuarioActual
 ) -> UsuarioRespuesta:
+    if actual.id != user_id:
+        raise AuthZError("No tiene acceso a esa cuenta")
     usuario = servicio.leer_usuario(user_id)
+    return UsuarioRespuesta.model_validate(usuario)
+
+
+@router.get("/me", response_model=UsuarioRespuesta)
+def obtener_cuenta_propia(
+    servicio: ServiceDep,
+    actual: UsuarioActual
+):
+    usuario = servicio.leer_usuario(actual.id)
     return UsuarioRespuesta.model_validate(usuario)
 
 

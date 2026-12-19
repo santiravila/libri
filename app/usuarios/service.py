@@ -44,7 +44,7 @@ class UsuarioServicio:
 
     def leer_usuario(self, user_id: int):
         usuario_db = self._repo.cargar_usuario(user_id=user_id)
-        if usuario_db is None:
+        if usuario_db is None or not usuario_db.activo:
             raise UserNotFoundError(id_usuario=user_id)
         return usuario_db
 

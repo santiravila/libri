@@ -1,7 +1,7 @@
 from ..infra.database import DBSession
 from ..usuarios.models import Usuario, Rol
 from ..usuarios.dependencies import ServiceDep as ServicioUsuarioDep 
-from ..core.exceptions import SesionNotFound, AuthZError
+from ..core.exceptions import SesionNotFound, AuthZError, UserNotFoundError
 from .repository import SesionRepositorio
 from .service import SesionServicio
 from fastapi import Depends, Header, HTTPException, status
@@ -35,7 +35,7 @@ def usuario_actual(
     try:
         usuario_id = servicio_sesion.validar_token(token)
         usuario = servicio_usuario.leer_usuario(usuario_id)
-    except SesionNotFound:
+    except (SesionNotFound, UserNotFoundError):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
     
     return usuario
