@@ -31,7 +31,6 @@ class UsuarioFakeRepo:
 
     def guardar_usuario(self, usuario: Usuario) -> Usuario:
         if self.cargar_por_email(usuario.email) is not None:
-            # does this level of detail really belong to api or to persistance?
             raise IntegrityError(
                 statement="INSERT INTO usuarios (email) VALUES (:email)",
                 params={"email": usuario.email},
@@ -70,6 +69,11 @@ class UsuarioFakeRepo:
         return None
 
 
+class BrokenUserService:
+    def crear_usuario(self, usuario):
+        raise RuntimeError("secret-internal-detail")
+
+
 class BitacoraFakeRepo:
     def __init__(self) -> None:
         self.bitacoras: list[Bitacora] = []
@@ -97,6 +101,7 @@ class BitacoraFakeRepo:
             if bitacora.id == id_bitacora and bitacora.eliminado_en is None:
                 return bitacora
         return None
+
 
 class LibroFakeService:
     def __init__(self, visibles: set[tuple[int, int]] | None = None) -> None:

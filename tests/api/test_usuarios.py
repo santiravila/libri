@@ -85,3 +85,13 @@ def test_eliminar_usuario_nonexistent_id_403(client, crear_usuario, login_as):
     assert response.status_code == 403 # not 404 to avoid revealing what exists
 
 
+def test_obtener_usuario_propio_succeeds(login_as, crear_usuario, client):
+    user = login_as(crear_usuario())
+
+    response = client.get("/usuarios/me")
+
+    assert response.status_code == 200
+    assert response.json()["id"] == user.id
+
+
+

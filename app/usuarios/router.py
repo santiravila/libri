@@ -23,6 +23,14 @@ def crear_usuario(
     usuario = servicio.crear_usuario(payload)
     return UsuarioRespuesta.model_validate(usuario)
 
+@router.get("/me", response_model=UsuarioRespuesta)
+def obtener_usuario_propio(
+    servicio: ServiceDep,
+    actual: UsuarioActual
+):
+    usuario = servicio.leer_usuario(actual.id)
+    return UsuarioRespuesta.model_validate(usuario)
+
 
 @router.get("/{user_id}", response_model=UsuarioRespuesta)
 def leer_usuario(
@@ -30,18 +38,10 @@ def leer_usuario(
     servicio: ServiceDep,
     actual: UsuarioActual
 ) -> UsuarioRespuesta:
+    # NEVER raises UserNotFoundError in the body. It does so in the usuario_actual dependency. 
     if actual.id != user_id:
         raise AuthZError("No tiene acceso a esa cuenta")
     usuario = servicio.leer_usuario(user_id)
-    return UsuarioRespuesta.model_validate(usuario)
-
-
-@router.get("/me", response_model=UsuarioRespuesta)
-def obtener_cuenta_propia(
-    servicio: ServiceDep,
-    actual: UsuarioActual
-):
-    usuario = servicio.leer_usuario(actual.id)
     return UsuarioRespuesta.model_validate(usuario)
 
 
