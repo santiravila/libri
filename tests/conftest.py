@@ -4,9 +4,10 @@ os.environ["DATABASE_URL"] = "postgresql+psycopg://fallback:fallback@localhost:0
 
 
 import pytest
-from tests.fakes import FakeHasher, UsuarioFakeRepo, FakeSession
+from tests.fakes import FakeHasher, UsuarioFakeRepo, FakeSession, LibroFakeService, BitacoraFakeRepo
 from app.usuarios.service import UsuarioServicio
 from app.usuarios.models import Usuario
+from app.bitacoras.service import BitacoraServicio
 
 
 @pytest.fixture
@@ -38,3 +39,15 @@ def crear_usuario(usuario_repo, hasher):
         saved_user = usuario_repo.guardar_usuario(user)
         return saved_user
     return _crear
+
+@pytest.fixture
+def libros():
+    return LibroFakeService()
+
+@pytest.fixture
+def bitacora_repo():
+    return BitacoraFakeRepo()
+
+@pytest.fixture
+def bitacora_service(session, bitacora_repo, libros):
+    return BitacoraServicio(session=session, repo=bitacora_repo, servicio_libros=libros)

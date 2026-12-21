@@ -4,6 +4,9 @@ from app.usuarios.dependencies import get_service_dependency as user_service_dep
 from app.sesiones.dependencies import usuario_actual
 
 
+USER_PUBLIC_FIELDS = {"id", "nombre", "email", "rol", "activo", "creado_en"}
+
+
 def test_crear_usuario_malformed_email_raises_422(client):
     usr_payload = {"nombre":"santi", "email":"santi@", "password":"pass"}
 
@@ -20,6 +23,7 @@ def test_crear_usuario_correct_payload_succeeds(client, usuario_service):
     response = client.post("/usuarios", json=usr_payload)
 
     assert response.status_code == 200
+    assert set(response.json()) == USER_PUBLIC_FIELDS
     assert "password_hash" not in response.json()
 
 
@@ -56,6 +60,7 @@ def test_leer_usuario_correct_succeeds(client, crear_usuario, login_as):
     response = client.get(f"/usuarios/{me.id}")
 
     assert response.status_code == 200
+    assert set(response.json()) == USER_PUBLIC_FIELDS
     assert response.json()["id"] == me.id
 
 
@@ -65,6 +70,7 @@ def test_eliminar_usuario_correct_succeeds(client, crear_usuario, login_as):
 
     assert response.status_code == 200
     assert response.json()["id"] == me.id
+    assert set(response.json()) == USER_PUBLIC_FIELDS
     assert response.json()["activo"] == False
 
 
@@ -74,6 +80,7 @@ def test_actualizar_usuario_correct_succeeds(client, crear_usuario, login_as):
 
     assert response.status_code == 200
     assert response.json()["id"] == me.id
+    assert set(response.json()) == USER_PUBLIC_FIELDS
     assert response.json()["nombre"] == "new"
 
 
@@ -91,7 +98,5 @@ def test_obtener_usuario_propio_succeeds(login_as, crear_usuario, client):
     response = client.get("/usuarios/me")
 
     assert response.status_code == 200
+    assert set(response.json()) == USER_PUBLIC_FIELDS
     assert response.json()["id"] == user.id
-
-
-

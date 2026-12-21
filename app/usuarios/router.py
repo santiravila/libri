@@ -23,6 +23,7 @@ def crear_usuario(
     usuario = servicio.crear_usuario(payload)
     return UsuarioRespuesta.model_validate(usuario)
 
+
 @router.get("/me", response_model=UsuarioRespuesta)
 def obtener_usuario_propio(
     servicio: ServiceDep,

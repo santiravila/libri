@@ -2,6 +2,7 @@ from app.core.hashing import EstrategiaHash
 from app.usuarios.models import Usuario, Rol
 from app.bitacoras.models import Bitacora
 from app.libros.models import Libro
+from app.apuntes.models import Apunte
 from app.core.exceptions import BookNotFound, SesionNotFound
 from sqlalchemy.exc import IntegrityError
 from datetime import datetime
@@ -136,3 +137,15 @@ class SesionServicioFake:
         if token_crudo not in self.tokens:
             raise SesionNotFound()
         return self.tokens[token_crudo]
+
+class ApunteFakeRepo:
+    """
+    fake apunte repo. Only guardar: the api tests only create apuntes.
+    """
+    def __init__(self) -> None:
+        self.apuntes: list[Apunte] = []
+
+    def guardar(self, apunte: Apunte) -> Apunte:
+        apunte.id = len(self.apuntes) + 1
+        self.apuntes.append(apunte)
+        return apunte
