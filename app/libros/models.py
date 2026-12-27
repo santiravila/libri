@@ -49,7 +49,7 @@ class Libro(TimestampMixin, Base):
     activo: Mapped[bool] = mapped_column(default=True, server_default=true())
     num_paginas: Mapped[int | None] = mapped_column(Integer)
     version_fila: Mapped[int] = mapped_column(default=1, server_default="1") 
-
+    
     # crea indice para isbn cuando tipo de libro es publico y ademas impone que sea unico
     __table_args__ = (
         Index(
