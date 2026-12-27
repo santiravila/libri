@@ -5,6 +5,9 @@ from sqlalchemy.exc import IntegrityError
 from datetime import datetime
 
 
+pytestmark = pytest.mark.persistence
+
+
 def test_guardar_happy_path(db_session, user_create, book_create):
     # arrange
     user = user_create()

@@ -3,6 +3,8 @@ from app.main import app
 from app.usuarios.dependencies import get_service_dependency as user_service_dependency
 from app.sesiones.dependencies import usuario_actual
 
+pytestmark = pytest.mark.api
+
 
 USER_PUBLIC_FIELDS = {"id", "nombre", "email", "rol", "activo", "creado_en"}
 

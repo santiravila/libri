@@ -2,6 +2,9 @@ import pytest
 from app.core.hashing import Argon2
 
 
+pytestmark = pytest.mark.unit
+
+
 @pytest.mark.parametrize(
     "saved_password, password_attempt, expected",
     [

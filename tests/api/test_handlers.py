@@ -5,6 +5,9 @@ from app.core.exceptions import EmailYaRegistrado
 from fastapi.testclient import TestClient
 from tests.fakes import BrokenUserService
 
+pytestmark = pytest.mark.api
+
+
 
 @pytest.fixture
 def client_500():

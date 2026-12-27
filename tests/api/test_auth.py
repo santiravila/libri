@@ -3,8 +3,11 @@ from app.main import app
 from app.sesiones.dependencies import get_service_dependency as get_sesion_service
 from app.usuarios.dependencies import get_service_dependency as get_usuario_service
 from tests.fakes import SesionServicioFake
-from app.usuarios.schema import UsuarioLogin
 
+pytestmark = [
+    pytest.mark.api,
+    pytest.mark.auth,
+]
 
 @pytest.fixture
 def sesiones():

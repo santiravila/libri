@@ -1,5 +1,8 @@
 from app.main import app
 from app.usuarios.dependencies import get_service_dependency as get_usuario_service
+import pytest
+
+pytestmark = pytest.mark.api
 
 
 def test_sesiones_login_indistinguishable_error_response(crear_usuario, client, usuario_service):

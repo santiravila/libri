@@ -3,6 +3,9 @@ from app.core.exceptions import InvalidCredentialsError, EmailYaRegistrado
 from app.usuarios.schema import UsuarioLogin, UsuarioCrear, UsuarioActualizar
 
 
+pytestmark = pytest.mark.unit
+
+
 def test_autenticar_same_error_message(usuario_service, crear_usuario):
     crear_usuario(email="activo@test.com", password="secreto", activo=True)
     crear_usuario(email="inactivo@test.com", password="secreto", activo=False)

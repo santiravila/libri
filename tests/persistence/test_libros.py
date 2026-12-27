@@ -4,6 +4,9 @@ from app.libros.models import Libro, Tipo
 from app.libros.repository import LibroRepositorio
 
 
+pytestmark = pytest.mark.persistence
+
+
 def test_guardar_public_with_isbn_happy_path(db_session, user_create):
     #arrange
     user = user_create() 
