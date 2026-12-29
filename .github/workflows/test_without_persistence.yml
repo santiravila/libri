@@ -1,0 +1,16 @@
+name: test_without_persistence
+
+on: workflow_dispatch
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - name: checkout-repo
+      uses: actions/checkout@v6
+
+    - name: install dev dependencies
+      run: pip install -r "requirements-dev.txt"
+
+    - name: run tests
+      run: pytest -v
