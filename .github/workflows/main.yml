@@ -1,4 +1,4 @@
-name: greet
+name: greet_test
 
 on: workflow_dispatch 
 
