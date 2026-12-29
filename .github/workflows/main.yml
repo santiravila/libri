@@ -15,4 +15,4 @@ jobs:
           python-version: "3.13"
 
       - name: say-hi
-        run: python3 -c "print('hi')"
+        run: python -c "print('hi')" # python, not python3 for cross-platform compatibility
