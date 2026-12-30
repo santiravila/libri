@@ -36,7 +36,7 @@ def _run_alembic(args: list[str], db_url: str, project_root: Path) -> None:
 def test_engine():
     test_db_url = settings.TEST_DATABASE_URL
     if test_db_url is not None:
-        db_name = test_db_url.rsplit("/", 1)[0]
+        db_name = test_db_url.rsplit("/", 1)[-1]
 
     if os.getenv("CI") == "true":
         if test_db_url is None:
