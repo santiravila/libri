@@ -35,6 +35,7 @@ jobs:
       env:
         POSTGRESS_HOST: postgres
         POSTGRESS_PORT: 5432
+        TEST_DATABASE_URL: app_test
     
     - name: Run test suite
       run: pytest -v
