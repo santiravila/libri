@@ -1,6 +1,10 @@
 from app.apuntes.models import Apunte
 from app.apuntes.repository import ApunteRepositorio
 from datetime import datetime
+import pytest
+
+
+pytestmark = pytest.mark.persistence
 
 
 def test_guardar_happy_path(db_session, bitacora_create):

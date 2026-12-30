@@ -6,6 +6,10 @@ from app.bitacoras.models import Bitacora
 from tests.fakes import ApunteFakeRepo
 
 
+pytestmark = pytest.mark.api
+
+
+
 @pytest.fixture
 def apunte_repo():
     return ApunteFakeRepo()

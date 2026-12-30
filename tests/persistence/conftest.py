@@ -35,12 +35,20 @@ def _run_alembic(args: list[str], db_url: str, project_root: Path) -> None:
 @pytest.fixture(scope="session")
 def test_engine():
     test_db_url = settings.TEST_DATABASE_URL
-    if test_db_url is None:
-        pytest.skip(reason="Unable to get test db url")
-    
-    db_name = test_db_url.rsplit("/", 1)[-1]
-    if not db_name.endswith("_test"):
-        pytest.skip(reason="TEST_DATABASE_URL is not set; skipping persistence tests")
+    if test_db_url is not None:
+        db_name = test_db_url.rsplit("/", 1)[-1]
+
+    if os.getenv("CI") == "true":
+        if test_db_url is None:
+            pytest.fail(reason="Unable to get test db url")              
+        elif not db_name.endswith("_test"):
+            pytest.fail(reason="TEST_DATABASE_URL is not set; skipping persistence tests")
+    else:
+        if test_db_url is None:
+            pytest.skip(reason="Unable to get test db url")
+        elif not db_name.endswith("_test"):
+            pytest.skip(reason="TEST_DATABASE_URL is not set; skipping persistence tests")
+
 
     engine = create_engine(url=test_db_url)
     with engine.begin() as conn:

@@ -4,6 +4,9 @@ from app.bitacoras.dependencies import get_service_dep as get_bitacora_service
 from app.bitacoras.models import Bitacora
 
 
+pytestmark = pytest.mark.api
+
+
 # BitacoraActualizar has no range limits, so an out-of-range rating gets past
 # Pydantic and is rejected by the model's @validates (DatoInvalido -> 422).
 # That's why these tests need the real service, running on fakes.

@@ -3,6 +3,11 @@ from app.bitacoras.schema import BitacoraCrear
 from app.core.exceptions import BookNotFound, ConflictoLibro, BitacoraNotFound
 from app.bitacoras.models import Bitacora
 
+
+pytestmark = pytest.mark.unit
+
+
+
 def test_agregar_libro_adding_non_visible_book_raises(session, bitacora_service, libros):
     libros.visibles = {(3,3)}
     with pytest.raises(BookNotFound):
