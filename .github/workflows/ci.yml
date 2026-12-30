@@ -36,6 +36,8 @@ jobs:
       # env variables app needs for running the test suite
       env:
         DATABASE_URL: db_test
+        POSTGRESS_HOST: postgres
+        POSTGRESS_PORT: 5432
     
         
 
