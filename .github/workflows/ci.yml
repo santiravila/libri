@@ -1,0 +1,40 @@
+name: ci
+
+on: 
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch: # while testing the workflow
+
+jobs:
+  test_app:
+    runs-on: ubuntu-latest
+    container: python:3
+
+    services:
+      postgres:
+        image: postgres
+        env:
+          POSTGRES_PASSWORD: test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+    - name: Checkout repo to test_app job container
+      uses: action/checkout@v6
+      
+    - name: Install dependencies
+      run: python -m pip install --upgrade && python -m pip -r "requirements-dev.txt"
+
+    - name: Run test suite
+      run: pytest -v
+      
+      # env variables app needs for running the test suite
+      env:
+        DATABASE_URL: db_test
+    
+        
+
